@@ -1,0 +1,29 @@
+name: Release
+on:
+  release:
+    types: [published]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+      - name: Resolve package from tag
+        id: pkg
+        run: |
+          TAG="${{ github.event.release.tag_name }}"
+          echo "dir=packages/${TAG%%-*}" >> "$GITHUB_OUTPUT"
+      - run: npm install --no-audit --no-fund
+        working-directory: ${{ steps.pkg.outputs.dir }}
+      - run: npm run build --if-present
+        working-directory: ${{ steps.pkg.outputs.dir }}
+      - run: npm publish --provenance --access public
+        working-directory: ${{ steps.pkg.outputs.dir }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
