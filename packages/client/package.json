@@ -31,7 +31,8 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/mailzeno/mailzeno.git"
+    "url": "git+https://github.com/Mailzeno/packages.git",
+    "directory": "packages/client"
   },
   "bugs": {
     "url": "https://github.com/mailzeno/mailzeno/issues"
